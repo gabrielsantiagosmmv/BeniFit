@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>beni fit - pagamento</title>
+
+<style>
+/* cores e base */
+:root{
+  --bg:#f3f4f6;
+  --black:#000;
+  --white:#fff;
+  --red:#e53935;
+  --cream:#fff8e6;
+  --gap:16px;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,Roboto}
+
+/* corpo */
+body{
+  background:var(--bg);
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+
+/* topbar */
+.topbar{
+  position:fixed;
+  top:0; left:0; right:0;
+  background:var(--black);
+  color:var(--white);
+  padding:18px 22px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  z-index:10;
+}
+
+.icon{font-size:22px;cursor:pointer}
+
+.brand{font-size:22px;font-weight:700}
+.brand .beni{color:#fff}
+.brand .fit{color:var(--red)}
+
+/* conteudo */
+.main{
+  margin-top:120px;
+  width:100%;
+  max-width:680px;
+  padding:0 20px;
+  display:flex;
+  flex-direction:column;
+  gap:26px;
+}
+
+/* título */
+.page-title{
+  font-size:28px;
+  font-weight:700;
+  color:#111;
+  text-transform:uppercase;
+}
+
+/* card */
+.card{
+  background:var(--white);
+  border-radius:12px;
+  box-shadow:0 4px 14px rgba(0,0,0,.1);
+  padding:22px;
+  display:flex;
+  flex-direction:column;
+  gap:22px;
+}
+
+/* item do plano */
+.plan{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  padding:16px;
+  background:#fafafa;
+  border-radius:12px;
+}
+
+.plan-title{
+  font-size:20px;
+  font-weight:700;
+}
+
+.price{
+  font-size:26px;
+  font-weight:700;
+  color:var(--red);
+}
+
+.desc{
+  font-size:16px;
+  color:#444;
+  line-height:1.4;
+}
+
+/* botão pagar */
+.btn-pay{
+  width:100%;
+  padding:15px;
+  background:var(--black);
+  color:var(--cream);
+  border:none;
+  border-radius:10px;
+  font-size:18px;
+  font-weight:700;
+  cursor:pointer;
+  transition:0.2s;
+}
+
+.btn-pay:hover{
+  transform:scale(1.05);
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+  <div class="icon" onclick="window.location.href='pagamentos.html'">←</div>
+
+  <div class="brand">
+    <span class="beni">Beni</span><span class="fit">Fit</span>
+  </div>
+
+  <div style="width:28px"></div>
+</header>
+
+<main class="main">
+
+  <h1 class="page-title">Pagamento</h1>
+
+  <section class="card">
+
+    <!-- Plano Mensal -->
+    <div class="plan">
+      <div class="plan-title">Plano Mensal</div>
+      <div class="price">R$ 79,90</div>
+      <div class="desc">Acesso total à academia, treinos personalizados e acompanhamento básico.</div>
+
+      <button class="btn-pay"
+        onclick="window.location.href='pagamentos.html?plano=Plano Mensal&preco=79.90'">
+        Pagar agora
+      </button>
+    </div>
+
+    <!-- Plano Trimestral -->
+    <div class="plan">
+      <div class="plan-title">Plano Trimestral</div>
+      <div class="price">R$ 199,90</div>
+      <div class="desc">Economia de R$ 40. Ideal para quem já tem rotina e quer compromisso.</div>
+
+      <button class="btn-pay"
+        onclick="window.location.href='pagamentos.html?plano=Plano Trimestral&preco=199.90'">
+        Pagar agora
+      </button>
+    </div>
+
+    <!-- Plano Anual -->
+    <div class="plan">
+      <div class="plan-title">Plano Anual</div>
+      <div class="price">R$ 599,00</div>
+      <div class="desc">O melhor custo-benefício. Inclui 2 avaliações físicas gratuitas.</div>
+
+      <button class="btn-pay"
+        onclick="window.location.href='pagamentos.html?plano=Plano Anual&preco=599.00'">
+        Pagar agora
+      </button>
+    </div>
+
+  </section>
+
+</main>
+
+</body>
+</html>

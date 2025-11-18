@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Frequência na Academia - Beni Fit</title>
+
+    <!-- Font Awesome e Jockey One -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Jockey+One&display=swap" rel="stylesheet">
+
+    <style>
+        * { box-sizing: border-box; }
+        html,body { height:100%; margin:0; font-family: "Jockey One", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background:#d3d3d3; }
+        .page { max-width: 1200px; margin: 0 auto; min-height: 100vh; background: transparent; }
+
+        header.topbar {
+            background: #000; color:#fff; display:flex; align-items:center; justify-content:center;
+            position: fixed; top:0; left:0; width:100%; height:72px; z-index:1000; font-size:26px; letter-spacing:1px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+        }
+        header.topbar .logo { font-weight:700; } header.topbar .logo span { color:#ff2b2b; margin-left:6px; }
+
+        #btn-voltar { position:absolute; left:20px; top:50%; transform:translateY(-50%); color:#ff2b2b; font-size:22px; cursor:pointer; transition:transform .18s; }
+        #btn-voltar:hover { transform: translateY(-50%) scale(1.12); }
+
+        .perfil-icon { position:absolute; right:18px; top:50%; transform:translateY(-50%); width:44px; height:24px; display:flex; align-items:center; justify-content:center; cursor:pointer; background:transparent; border-radius:4px; padding:6px; }
+        .perfil-icon svg { display:block; width:44px; height:24px; }
+
+        .conteudo { padding: 95px 40px 48px 40px; max-width:1100px; margin: 0 auto; background: #e9e9e9; min-height: calc(100vh - 95px); }
+        .titulo { font-size:22px; text-align:center; margin:6px 0 16px 0; color:#222; }
+
+        .calendario-container { width:100%; max-width:720px; margin:0 auto 20px auto; background:#f6f6f6; border-radius:14px; padding:22px; box-shadow:0 6px 18px rgba(0,0,0,0.08); }
+        .cal-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+        .mes-ano { font-size:20px; font-weight:700; text-align:center; flex:1; }
+        .btn-mes { background:transparent; border:none; font-size:20px; cursor:pointer; padding:6px 10px; color:#222; }
+        .dias-semana { display:grid; grid-template-columns: repeat(7,1fr); gap:8px; text-align:center; font-weight:700; color:#222; font-size:14px; margin-bottom:10px; user-select:none; }
+        .dias { display:grid; grid-template-columns: repeat(7,1fr); gap:10px; }
+        .dia { background:white; border-radius:10px; padding:12px 6px; font-weight:700; font-size:15px; text-align:center; cursor:pointer; user-select:none; border:2px solid rgba(0,0,0,0.03); transition:transform .12s, background .15s, border-color .15s; min-width:36px; min-height:48px; display:flex; align-items:center; justify-content:center; }
+        .dia.vazio { background:transparent; border:none; cursor:default; }
+        .dia.registrado { border-color:#21c8f6; color:#111; } /* default registered border */
+        .dia.registrado.selecionado { background:#21c8f6; color:#fff; transform:scale(1.08); } /* today */
+        .dia.atrasado { border-color:#ff5050; color:#7a1d1d; } /* overdue */
+        .dia.extra { background:#d8f7e0; border-color:#3bb871; color:#073b1a; } /* extra => greenish */
+        .dia.multiplos { background:#c8f0ff; color:#042a38; } /* multiple muscles marked (light blue) */
+        .dia:not(.vazio):hover { transform: scale(1.06); }
+
+        .registro-rapido { text-align:center; color:#666; font-size:12px; margin-top:14px; }
+        .btn-registrar { display:block; margin:12px auto 22px auto; background:#3ebcff; border:none; padding:12px 20px; border-radius:12px; color:white; font-weight:700; cursor:pointer; font-size:15px; }
+        .btn-registrar:hover { background:#00a8ff; }
+
+        .estatisticas { max-width: 720px; margin: 12px auto; display:flex; gap:14px; align-items:flex-start; justify-content:space-between; }
+        .box-estatistica { background:white; border-radius:12px; padding:14px 16px; flex:1; box-shadow:0 6px 16px rgba(0,0,0,0.06); min-width:160px; }
+        .box-estatistica strong { display:block; font-size:28px; color:#237a34; font-weight:900; } .box-estatistica span { font-weight:700; color:#444; }
+
+        .barra-progresso-container { background:#ddd; border-radius:10px; width:100%; height:8px; margin-top:8px; overflow:hidden; }
+        .barra-progresso { height:100%; width:0%; background:#237a34; transition: width .4s ease; }
+
+        /* HISTÓRICO E RELATÓRIO */
+        .painel-baixo { max-width: 1100px; margin: 18px auto; display:grid; grid-template-columns: 1fr 380px; gap:18px; align-items:start; }
+        .historico, .relatorio { background:white; border-radius:12px; padding:16px; box-shadow:0 6px 16px rgba(0,0,0,0.06); }
+        .historico h3, .relatorio h3 { margin-top:0; }
+        .lista-historico { max-height:240px; overflow:auto; padding-right:6px; }
+        .item-historico { padding:10px 8px; border-bottom:1px solid #eee; display:flex; justify-content:space-between; align-items:center; }
+        .item-historico .data { font-weight:700; color:#222; }
+        .item-historico .musculos { color:#666; font-size:14px; }
+
+        .relatorio .linha { display:flex; justify-content:space-between; align-items:center; margin:8px 0; }
+        .barra-mini { height:12px; background:#eee; border-radius:8px; overflow:hidden; width:60%; margin-left:8px; }
+        .barra-mini > i { display:block; height:100%; width:0%; background:#237a34; }
+
+        .meta { padding:10px 0; display:flex; align-items:center; gap:10px; }
+        .meta input { width:60px; padding:6px; border-radius:8px; border:1px solid #ddd; }
+
+        /* MODAL simples */
+        .modal-backdrop { position:fixed; inset:0; background:rgba(0,0,0,0.45); display:none; align-items:center; justify-content:center; z-index:2000; }
+        .modal { background:#fff; border-radius:12px; padding:18px; width:320px; box-shadow:0 18px 40px rgba(0,0,0,0.4); }
+        .modal h4 { margin:0 0 8px 0; }
+        .musculo-list { display:flex; flex-direction:column; gap:6px; margin:8px 0 12px 0; }
+        .musculo-list label { display:flex; gap:10px; align-items:center; cursor:pointer; }
+        .modal .acoes { display:flex; justify-content:flex-end; gap:8px; margin-top:10px; }
+        .btn { padding:8px 12px; border-radius:8px; border:none; cursor:pointer; }
+        .btn.salvar { background:#21c8f6; color:#fff; }
+        .btn.cancelar { background:#eee; color:#333; }
+        .btn.remover { background:#ff6b6b; color:#fff; }
+
+        @media (max-width:880px) {
+            .calendario-container, .estatisticas { max-width:92%; padding-left:6px; padding-right:6px; }
+            .conteudo { padding-left:18px; padding-right:18px; }
+            .painel-baixo { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page" role="main" aria-label="Frequência na academia">
+        <header class="topbar">
+            <div id="btn-voltar" title="Voltar" aria-hidden="false"><i class="fa-solid fa-arrow-left"></i></div>
+            <div class="logo" aria-live="polite">Beni <span>Fit</span></div>
+            <div class="perfil-icon" title="Perfil" aria-hidden="false" role="img" aria-label="Perfil">
+                <svg viewBox="0 0 48 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+                    <circle cx="24" cy="8" r="6" fill="#ff1f1f" />
+                    <path d="M6 30c0-8.5 7.5-12 18-12s18 3.5 18 12H6z" fill="#ff1f1f" />
+                </svg>
+            </div>
+        </header>
+
+        <section class="conteudo">
+            <h2 class="titulo">Frequência na Academia</h2>
+
+            <section class="calendario-container" aria-label="Calendário de treinos">
+                <div class="cal-header">
+                    <button class="btn-mes" id="btn-prev" title="Mês anterior"><i class="fa-solid fa-chevron-left"></i></button>
+                    <div class="mes-ano" id="mes-ano">Outubro 2025</div>
+                    <button class="btn-mes" id="btn-next" title="Próximo mês"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+
+                <div class="dias-semana" aria-hidden="false">
+                    <div>Dom</div> <div>Seg</div> <div>Ter</div> <div>Qua</div> <div>Qui</div> <div>Sex</div> <div>Sab</div>
+                </div>
+
+                <div class="dias" id="dias" role="grid" aria-label="Dias do mês"></div>
+            </section>
+
+            <div class="registro-rapido" id="registro-rapido">Registro Rápido</div>
+            <button id="btnRegistrar" class="btn-registrar" aria-describedby="registro-rapido" aria-label="Registrar treino de hoje">
+                + Registrar Treino de Hoje
+            </button>
+
+            <section class="estatisticas" aria-live="polite" aria-atomic="true">
+                <div class="box-estatistica" id="total-treinos-box">
+                    <strong id="total-treinos">0</strong>
+                    <span>Total de Treinos</span>
+                </div>
+
+                <div class="box-estatistica" id="semana-atual-box">
+                    <span>Semana Atual</span>
+                    <div id="semana-valor" style="font-weight:700; font-size:16px; margin-top:6px;">0/7 Dias</div>
+                    <div class="barra-progresso-container" aria-hidden="true">
+                        <div class="barra-progresso" id="barra-progresso"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- painel com Histórico e Relatório -->
+            <div class="painel-baixo">
+                <div class="historico" aria-live="polite">
+                    <h3>📝 Histórico do mês</h3>
+                    <div class="lista-historico" id="lista-historico">
+                        <!-- itens dinamicos -->
+                    </div>
+                </div>
+
+                <div class="relatorio" aria-live="polite">
+                    <h3>📌 Relatório da semana</h3>
+
+                    <div class="meta">
+                        <label for="meta-semanal">Meta semanal (dias):</label>
+                        <input id="meta-semanal" type="number" min="1" value="3">
+                        <div id="meta-msg" style="font-weight:700; margin-left:8px;"></div>
+                    </div>
+
+                    <div id="relatorio-list">
+                        <!-- linhas dinamicas -->
+                    </div>
+
+                    <div style="margin-top:12px;">
+                        <strong>Gráfico (simples)</strong>
+                        <div id="grafico" style="margin-top:8px;">
+                            <!-- barras dinamicas -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </div>
+
+    <!-- Modal para editar músculos do dia -->
+    <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+        <div class="modal" role="document" aria-label="Editar treino do dia">
+            <h4 id="modal-title">Editar treino - dia X</h4>
+            <div class="musculo-list" id="musculo-list">
+                <!-- checkboxes dinâmicos -->
+            </div>
+            <div style="font-size:13px; color:#666;">Se nenhum músculo for selecionado será salvo apenas como "Treino".</div>
+            <div class="acoes">
+                <button class="btn remover" id="btn-remover">Remover registro</button>
+                <button class="btn cancelar" id="btn-cancelar">Cancelar</button>
+                <button class="btn salvar" id="btn-salvar">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /*********************** Config e Helpers **************************/
+        const diasContainer = document.getElementById('dias');
+        const mesAnoElem = document.getElementById('mes-ano');
+        const totalTreinosElem = document.getElementById('total-treinos');
+        const semanaValorElem = document.getElementById('semana-valor');
+        const barraProgressoElem = document.getElementById('barra-progresso');
+        const btnRegistrar = document.getElementById('btnRegistrar');
+        const listaHistorico = document.getElementById('lista-historico');
+        const relatorioList = document.getElementById('relatorio-list');
+        const grafico = document.getElementById('grafico');
+        const metaInput = document.getElementById('meta-semanal');
+        const metaMsg = document.getElementById('meta-msg');
+
+        const modalBackdrop = document.getElementById('modal-backdrop');
+        const modalTitle = document.getElementById('modal-title');
+        const musculoListEl = document.getElementById('musculo-list');
+        const btnSalvar = document.getElementById('btn-salvar');
+        const btnCancelar = document.getElementById('btn-cancelar');
+        const btnRemover = document.getElementById('btn-remover');
+
+        // estado
+        let dataAtual = new Date();
+        let mesView = dataAtual.getMonth();
+        let anoView = dataAtual.getFullYear();
+
+        const STORAGE_PREFIX = 'bf_freq_'; // novo formato: bf_freq_YYYY-MM => object { "3": ["Peitoral"], "5": [] }
+        // lista de músculos (padrão)
+        const MUSCULOS = ['Peitoral','Costas','Bíceps','Ombro','Tríceps','Abdômen','Quadríceps','Glúteos','Posterior','Panturrilha'];
+
+        /*********************** Storage compatibilidade **************************/
+        function obterRegistrosParaRaw(ano, mes) {
+            const key = STORAGE_PREFIX + `${ano}-${String(mes+1).padStart(2,'0')}`;
+            const raw = localStorage.getItem(key);
+            if (!raw) return null;
+            try { return JSON.parse(raw); } catch(e){ return null; }
+        }
+
+        // Sempre retorne no formato consistente: objeto onde keys = dia (string) -> array de músculos (pode ser [])
+        function obterRegistrosPara(ano, mes) {
+            const raw = obterRegistrosParaRaw(ano, mes);
+            if (!raw) return {}; // vazio
+            // Caso o formato antigo seja array de dias [1,3,5] -> converter para objeto
+            if (Array.isArray(raw)) {
+                const obj = {};
+                raw.forEach(d => { obj[String(d)] = []; }); // sem músculos registrados
+                // gravar de volta no novo formato
+                salvarRegistrosParaObj(ano, mes, obj);
+                return obj;
+            }
+            if (typeof raw === 'object') return raw;
+            return {};
+        }
+
+        function salvarRegistrosParaObj(ano, mes, obj) {
+            const key = STORAGE_PREFIX + `${ano}-${String(mes+1).padStart(2,'0')}`;
+            localStorage.setItem(key, JSON.stringify(obj));
+        }
+
+        function salvarRegistrosPara(ano, mes, arrDias) {
+            // compat: se for chamado com array, converte
+            const obj = {};
+            arrDias.forEach(d => { obj[String(d)] = []; });
+            salvarRegistrosParaObj(ano, mes, obj);
+        }
+
+        function obterTodosRegistros() {
+            const todos = {};
+            for (let i=0;i<localStorage.length;i++) {
+                const k = localStorage.key(i);
+                if (!k) continue;
+                if (k.startsWith(STORAGE_PREFIX)) {
+                    try {
+                        const raw = JSON.parse(localStorage.getItem(k));
+                        // converter arrays antigos
+                        if (Array.isArray(raw)) {
+                            const obj = {};
+                            raw.forEach(d => obj[String(d)] = []);
+                            todos[k] = obj;
+                        } else if (raw && typeof raw === 'object') {
+                            todos[k] = raw;
+                        } else {
+                            todos[k] = {};
+                        }
+                    } catch (e) { todos[k] = {}; }
+                }
+            }
+            return todos;
+        }
+
+        /*********************** util datas **************************/
+        function obterIntervaloSemanaAtual(refDate=new Date()) {
+            const d = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate());
+            const diaSemana = d.getDay(); // 0 domingo ... 6 sábado
+            const inicio = new Date(d);
+            inicio.setDate(d.getDate() - diaSemana);
+            inicio.setHours(0,0,0,0);
+            const fim = new Date(inicio);
+            fim.setDate(inicio.getDate() + 6);
+            fim.setHours(23,59,59,999);
+            return [inicio, fim];
+        }
+
+        function contarRegistrosNoIntervalo(inicioDate, fimDate) {
+            const todos = obterTodosRegistros();
+            let cont = 0;
+            for (const key in todos) {
+                const [,ym] = key.split(STORAGE_PREFIX);
+                if (!ym) continue;
+                const [anoStr, mesStr] = ym.split('-');
+                const ano = parseInt(anoStr,10);
+                const mes = parseInt(mesStr,10) - 1;
+                const diasObj = todos[key];
+                if (!diasObj || typeof diasObj !== 'object') continue;
+                for (const dstr in diasObj) {
+                    const d = parseInt(dstr,10);
+                    const dt = new Date(ano, mes, d);
+                    if (dt >= inicioDate && dt <= fimDate) cont++;
+                }
+            }
+            return cont;
+        }
+
+        function contarTotalAcumulado() {
+            const todos = obterTodosRegistros();
+            let soma = 0;
+            for (const k in todos) {
+                const obj = todos[k];
+                if (obj && typeof obj === 'object') soma += Object.keys(obj).length;
+            }
+            return soma;
+        }
+
+        /*********************** montar calendário **************************/
+        function montarCalendario(mes, ano) {
+            diasContainer.innerHTML = '';
+
+            const primeiro = new Date(ano, mes, 1);
+            const totalDias = new Date(ano, mes+1, 0).getDate();
+            const inicioWeekday = primeiro.getDay();
+            const nomeMeses = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+            mesAnoElem.textContent = `${nomeMeses[mes]} ${ano}`;
+
+            const registrosObj = obterRegistrosPara(ano, mes);
+            const hoje = new Date(); hoje.setHours(0,0,0,0);
+            const hojeDia = hoje.getDate(); const hojeMes = hoje.getMonth(); const hojeAno = hoje.getFullYear();
+
+            // células vazias antes do 1
+            for (let i=0;i<inicioWeekday;i++) {
+                const vazio = document.createElement('div');
+                vazio.classList.add('dia','vazio');
+                vazio.setAttribute('aria-hidden','true');
+                diasContainer.appendChild(vazio);
+            }
+
+            for (let dia=1; dia<= totalDias; dia++) {
+                const divDia = document.createElement('div');
+                divDia.classList.add('dia');
+                divDia.textContent = dia;
+                divDia.setAttribute('role','button');
+                divDia.setAttribute('tabindex','0');
+                divDia.dataset.dia = dia;
+
+                const temRegistro = Object.prototype.hasOwnProperty.call(registrosObj, String(dia));
+                if (temRegistro) divDia.classList.add('registrado');
+
+                // marcar atrasado (passado e sem registro)
+                const dt = new Date(ano, mes, dia); dt.setHours(0,0,0,0);
+                if (dt < hoje) {
+                    if (!temRegistro) divDia.classList.add('atrasado');
+                }
+
+                // hoje
+                if (ano === hojeAno && mes === hojeMes && dia === hojeDia) {
+                    divDia.dataset.ehHoje = 'true';
+                    if (temRegistro) divDia.classList.add('selecionado');
+                }
+
+                // se registro tem múltiplos músculos => marque de forma diferente
+                if (temRegistro) {
+                    const mus = registrosObj[String(dia)];
+                    if (Array.isArray(mus) && mus.length > 1) {
+                        divDia.classList.add('multiplos');
+                    } else if (Array.isArray(mus) && mus.length === 0) {
+                        // apenas registrado sem músculos -> mantém borda default
+                    } else if (Array.isArray(mus) && mus.length === 1) {
+                        // um músculo -> se for "extra" (por ex. mais workouts) não marcado aqui
+                        // se quiser representar "extra" visual, podemos decidir: se dia tem >=2 => verde (extra)
+                    }
+                }
+
+                // clique abre modal para editar músculos / alternar registro
+                divDia.addEventListener('click', () => onDiaClick(dia, mes, ano));
+                divDia.addEventListener('keydown', (ev) => {
+                    if (ev.key === 'Enter' || ev.key === ' ') {
+                        ev.preventDefault(); divDia.click();
+                    }
+                });
+
+                diasContainer.appendChild(divDia);
+            }
+
+            atualizarEstatisticas();
+            montarHistorico(mes, ano);
+        }
+
+        /*********************** Ações: registrar hoje **************************/
+        function registrarTreinoHoje() {
+            const hoje = new Date();
+            const d = hoje.getDate();
+            const m = hoje.getMonth();
+            const y = hoje.getFullYear();
+
+            const registros = obterRegistrosPara(y, m);
+            if (!Object.prototype.hasOwnProperty.call(registros, String(d))) {
+                registros[String(d)] = []; // sem músculos por enquanto
+                salvarRegistrosParaObj(y, m, registros);
+                montarCalendario(mesView, anoView);
+                atualizarEstatisticas();
+            } else {
+                alert('Treino de hoje já registrado!');
+            }
+        }
+
+        btnRegistrar.addEventListener('click', registrarTreinoHoje);
+
+        /*********************** Modal e edição de músculos **************************/
+        let modalDia = null;
+        let modalMes = null;
+        let modalAno = null;
+
+        function onDiaClick(dia, mes, ano) {
+            modalDia = dia; modalMes = mes; modalAno = ano;
+            abrirModalEditar(dia, mes, ano);
+        }
+
+        function abrirModalEditar(dia, mes, ano) {
+            modalBackdrop.style.display = 'flex';
+            modalBackdrop.setAttribute('aria-hidden','false');
+            modalTitle.textContent = `Editar treino - ${String(dia).padStart(2,'0')}/${String(mes+1).padStart(2,'0')}/${ano}`;
+            musculoListEl.innerHTML = '';
+
+            const registros = obterRegistrosPara(ano, mes);
+            const existente = registros[String(dia)] || [];
+
+            // checkbox list para músculos
+            MUSCULOS.forEach(mus => {
+                const id = `chk-${mus}-${dia}`;
+                const label = document.createElement('label');
+                label.innerHTML = `<input type="checkbox" id="${id}" value="${mus}" ${existente.includes(mus) ? 'checked' : ''}> <span>${mus}</span>`;
+                musculoListEl.appendChild(label);
+            });
+
+            // mostrar remover botão somente se registro existir
+            btnRemover.style.display = existente.length >= 0 ? 'inline-block' : 'none';
+        }
+
+        btnCancelar.addEventListener('click', () => {
+            modalBackdrop.style.display = 'none';
+            modalBackdrop.setAttribute('aria-hidden','true');
+        });
+
+        btnSalvar.addEventListener('click', () => {
+            const checks = musculoListEl.querySelectorAll('input[type="checkbox"]');
+            const selecionados = [];
+            checks.forEach(ch => { if (ch.checked) selecionados.push(ch.value); });
+            // salvar
+            const registros = obterRegistrosPara(modalAno, modalMes);
+            registros[String(modalDia)] = selecionados; // pode ser [] para apenas marcar
+            salvarRegistrosParaObj(modalAno, modalMes, registros);
+            modalBackdrop.style.display = 'none';
+            modalBackdrop.setAttribute('aria-hidden','true');
+            montarCalendario(mesView, anoView);
+        });
+
+        btnRemover.addEventListener('click', () => {
+            if (!confirm('Remover registro deste dia?')) return;
+            const registros = obterRegistrosPara(modalAno, modalMes);
+            if (Object.prototype.hasOwnProperty.call(registros, String(modalDia))) {
+                delete registros[String(modalDia)];
+                salvarRegistrosParaObj(modalAno, modalMes, registros);
+            }
+            modalBackdrop.style.display = 'none';
+            modalBackdrop.setAttribute('aria-hidden','true');
+            montarCalendario(mesView, anoView);
+        });
+
+        /*********************** Estatísticas / histórico / relatório **************************/
+        function atualizarEstatisticas() {
+            const total = contarTotalAcumulado();
+            totalTreinosElem.textContent = total;
+
+            const [inicioSemana, fimSemana] = obterIntervaloSemanaAtual(new Date());
+            const treinosSemana = contarRegistrosNoIntervalo(inicioSemana, fimSemana);
+            semanaValorElem.textContent = `${treinosSemana}/7 Dias`;
+            const pct = Math.round((treinosSemana / 7) * 100);
+            barraProgressoElem.style.width = `${pct}%`;
+
+            // meta
+            const meta = parseInt(metaInput.value,10) || 3;
+            if (treinosSemana >= meta) {
+                metaMsg.textContent = `💚 Parabéns! Meta ${meta} atingida`;
+                metaMsg.style.color = '#237a34';
+            } else {
+                metaMsg.textContent = `🟡 Faltam ${meta - treinosSemana} treinos`;
+                metaMsg.style.color = '#b06a00';
+            }
+
+            montarRelatorioSemana(inicioSemana, fimSemana);
+            montarGraficoSemanal(inicioSemana, fimSemana);
+        }
+
+        function montarHistorico(mes, ano) {
+            listaHistorico.innerHTML = '';
+            const registros = obterRegistrosPara(ano, mes);
+            const dias = Object.keys(registros).map(k => parseInt(k,10)).sort((a,b)=>a-b);
+            if (dias.length === 0) {
+                listaHistorico.innerHTML = '<div style="padding:12px;color:#666;">Nenhum treino registrado neste mês.</div>';
+                return;
+            }
+            dias.forEach(d => {
+                const mus = registros[String(d)];
+                const linha = document.createElement('div');
+                linha.className = 'item-historico';
+                const dataSpan = document.createElement('div'); dataSpan.className = 'data'; dataSpan.textContent = String(d).padStart(2,'0') + '/' + String(mes+1).padStart(2,'0');
+                const musSpan = document.createElement('div'); musSpan.className = 'musculos';
+                if (Array.isArray(mus) && mus.length > 0) musSpan.textContent = mus.join(' + ');
+                else musSpan.textContent = 'Treino registrado';
+                linha.appendChild(dataSpan); linha.appendChild(musSpan);
+                listaHistorico.appendChild(linha);
+            });
+        }
+
+        function montarRelatorioSemana(inicioDate, fimDate) {
+            // zera
+            relatorioList.innerHTML = '';
+            // contar por músculo no intervalo
+            const todos = obterTodosRegistros();
+            const contadores = {}; MUSCULOS.forEach(m=>contadores[m]=0); contadores['Geral']=0;
+            for (const key in todos) {
+                const [,ym] = key.split(STORAGE_PREFIX);
+                if (!ym) continue;
+                const [anoStr, mesStr] = ym.split('-');
+                const ano = parseInt(anoStr,10);
+                const mes = parseInt(mesStr,10)-1;
+                const obj = todos[key];
+                for (const dstr in obj) {
+                    const d = parseInt(dstr,10);
+                    const dt = new Date(ano, mes, d);
+                    if (dt >= inicioDate && dt <= fimDate) {
+                        const mus = obj[dstr];
+                        if (Array.isArray(mus) && mus.length>0) {
+                            mus.forEach(m => { if (!contadores[m]) contadores[m]=0; contadores[m]++; });
+                        } else {
+                            contadores['Geral']++;
+                        }
+                    }
+                }
+            }
+            // montar visual
+            const items = Object.keys(contadores).filter(k => contadores[k] > 0).sort((a,b)=>contadores[b]-contadores[a]);
+            if (items.length === 0) {
+                relatorioList.innerHTML = '<div style="color:#666">Nenhum treino nesta semana.</div>'; return;
+            }
+            items.forEach(k => {
+                const linha = document.createElement('div'); linha.className='linha';
+                const nome = document.createElement('div'); nome.textContent = `${k}: ${contadores[k]}`;
+                const barra = document.createElement('div'); barra.className='barra-mini';
+                const inner = document.createElement('i'); inner.style.width = Math.min(100, contadores[k]*14) + '%';
+                barra.appendChild(inner);
+                linha.appendChild(nome); linha.appendChild(barra);
+                relatorioList.appendChild(linha);
+            });
+        }
+
+        function montarGraficoSemanal(inicioDate, fimDate) {
+            // gráfico simples de barras por músculo (usando os contadores calculados)
+            grafico.innerHTML = '';
+            const todos = obterTodosRegistros();
+            const contadores = {}; MUSCULOS.forEach(m=>contadores[m]=0); contadores['Geral']=0;
+            for (const key in todos) {
+                const [,ym] = key.split(STORAGE_PREFIX);
+                if (!ym) continue;
+                const [anoStr, mesStr] = ym.split('-');
+                const ano = parseInt(anoStr,10);
+                const mes = parseInt(mesStr,10)-1;
+                const obj = todos[key];
+                for (const dstr in obj) {
+                    const d = parseInt(dstr,10);
+                    const dt = new Date(ano, mes, d);
+                    if (dt >= inicioDate && dt <= fimDate) {
+                        const mus = obj[dstr];
+                        if (Array.isArray(mus) && mus.length>0) {
+                            mus.forEach(m => { if (!contadores[m]) contadores[m]=0; contadores[m]++; });
+                        } else {
+                            contadores['Geral']++;
+                        }
+                    }
+                }
+            }
+            // pick top 6 keys with >0
+            const entries = Object.entries(contadores).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
+            entries.forEach(([k,v]) => {
+                const row = document.createElement('div'); row.style.display='flex'; row.style.alignItems='center'; row.style.gap='8px'; row.style.margin='6px 0';
+                const label = document.createElement('div'); label.style.width='90px'; label.textContent = k;
+                const barWrap = document.createElement('div'); barWrap.style.flex='1'; barWrap.style.background='#eee'; barWrap.style.height='18px'; barWrap.style.borderRadius='10px'; barWrap.style.overflow='hidden';
+                const bar = document.createElement('div'); bar.style.height='100%'; bar.style.width = Math.min(100, v*14) + '%'; bar.style.background = '#237a34';
+                barWrap.appendChild(bar);
+                const cont = document.createElement('div'); cont.style.width='28px'; cont.style.textAlign='right'; cont.textContent = v;
+                row.appendChild(label); row.appendChild(barWrap); row.appendChild(cont);
+                grafico.appendChild(row);
+            });
+        }
+
+        /*********************** Navegação de meses **************************/
+        document.getElementById('btn-prev').addEventListener('click', () => {
+            mesView -= 1;
+            if (mesView < 0) { mesView = 11; anoView -= 1; }
+            montarCalendario(mesView, anoView);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        document.getElementById('btn-next').addEventListener('click', () => {
+            mesView += 1;
+            if (mesView > 11) { mesView = 0; anoView += 1; }
+            montarCalendario(mesView, anoView);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // botão voltar - retorna para treino.html (se for sua tela principal)
+        document.getElementById('btn-voltar').addEventListener('click', () => {
+            window.location.href = 'home.html';
+        });
+
+        // recalcular quando meta mudar
+        metaInput.addEventListener('change', atualizarEstatisticas);
+
+        // inicializa visão
+        (function init() {
+            mesView = dataAtual.getMonth();
+            anoView = dataAtual.getFullYear();
+            montarCalendario(mesView, anoView);
+            atualizarEstatisticas();
+        })();
+    </script>
+</body>
+</html>

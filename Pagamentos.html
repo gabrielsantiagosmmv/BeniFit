@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Beni Fit - Pedido (Desktop)</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Jockey+One&display=swap" rel="stylesheet" />
+
+    <style>
+        :root {
+            --black: #000;
+            --white: #fff;
+            --red: #e53935;
+            --gray1: #6b6b6b;
+            --gray2: #8c8c8c;
+            --bg: #f3f4f6;
+        }
+
+        body {
+            background: var(--bg);
+            margin: 0;
+            font-family: 'Jockey One', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* TOPO */
+        .topbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: var(--black);
+            color: var(--white);
+            padding: 18px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .icon-back {
+            color: var(--red);
+            width: 28px;
+            height: 28px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .icon-back:hover {
+            transform: scale(1.15);
+        }
+
+        .brand {
+            font-size: 26px;
+            font-weight: 700;
+            user-select: none;
+        }
+
+        .brand .beni {
+            color: var(--white);
+        }
+
+        .brand .fit {
+            color: var(--red);
+        }
+
+        .icon-user {
+            color: var(--red);
+            width: 34px;
+            height: 34px;
+            cursor: pointer;
+        }
+
+        .main {
+            margin-top: 120px;
+            width: 100%;
+            max-width: 680px;
+            padding: 0 20px 40px;
+        }
+
+        .titulo {
+            background: var(--gray1);
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 32px;
+            color: white;
+        }
+
+        .card {
+            background: var(--gray2);
+            padding: 20px;
+            border-radius: 15px;
+            color: white;
+            margin-top: 20px;
+            font-size: 20px;
+        }
+
+        .linha {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 20px;
+        }
+
+        .opcoes {
+            display: flex;
+            gap: 30px;
+            margin-top: 10px;
+            font-size: 20px;
+        }
+
+        .opcoes input {
+            width: 22px;
+            height: 22px;
+            accent-color: var(--red);
+        }
+
+        .alerta-email {
+            margin-top: 18px;
+            background: #444;
+            border-left: 6px solid var(--red);
+            padding: 14px 16px;
+            border-radius: 10px;
+            color: white;
+            font-size: 18px;
+            display: none;
+            animation: aparecer 0.25s ease;
+        }
+
+        @keyframes aparecer {
+            from { opacity: 0; transform: translateY(6px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* NOTIFICAÇÃO DO PLANO */
+        .notif-plano {
+            position: fixed;
+            top: 90px;
+            background: #333;
+            color: white;
+            padding: 14px 22px;
+            border-left: 8px solid var(--red);
+            font-size: 20px;
+            border-radius: 10px;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+            z-index: 20;
+        }
+
+        .notif-show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* botões */
+        .btn-planos {
+            width: 100%;
+            margin-top: 25px;
+            background: #000;
+            color: white;
+            padding: 15px;
+            font-size: 26px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+
+        .btn-pagamento {
+            width: 100%;
+            background: #d4d4d4;
+            margin-top: 15px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            font-size: 26px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+
+        .btn-limpar {
+            width: 100%;
+            margin-top: 28px;
+            background: #c74343;
+            color: white;
+            padding: 18px;
+            font-size: 26px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+
+        /* POPUP PADRÃO */
+        .popup-bg {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.65);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 50;
+        }
+
+        .popup {
+            background: #3f3f3f;
+            border-left: 10px solid var(--red);
+            padding: 32px;
+            color: white;
+            font-size: 26px;
+            text-align: center;
+            width: 84%;
+            max-width: 380px;
+            border-radius: 14px;
+            animation: popIn 0.25s ease;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.92); }
+            to   { opacity: 1; transform: scale(1); }
+        }
+
+        /* POPUP PIX */
+        .pix-popup-bg {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.75);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 60;
+        }
+
+        .pix-popup {
+            background: #3f3f3f;
+            border-left: 10px solid var(--red);
+            padding: 30px;
+            color: white;
+            width: 86%;
+            max-width: 400px;
+            border-radius: 14px;
+            font-size: 24px;
+            text-align: center;
+            animation: popIn 0.25s ease;
+        }
+
+        .loader {
+            border: 6px solid #999;
+            border-top: 6px solid var(--red);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            margin: 20px auto;
+            animation: spin 0.7s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to   { transform: rotate(360deg); }
+        }
+
+        .pix-link-box {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .pix-link-box input {
+            flex: 1;
+            padding: 10px;
+            font-size: 16px;
+            border-radius: 8px;
+            border: none;
+        }
+
+        .btn-copiar {
+            padding: 10px 18px;
+            background: var(--red);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .btn-voltar {
+            margin-top: 22px;
+            padding: 14px 26px;
+            background: var(--red);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            cursor: pointer;
+            font-size: 22px;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NOTIFICAÇÃO DO PLANO -->
+    <div id="notifPlano" class="notif-plano"></div>
+
+    <!-- POPUP DE CONFIRMAÇÃO -->
+    <div id="popupBg" class="popup-bg">
+        <div class="popup">
+            Tem certeza?
+            <div class="popup-btns">
+                <button class="popup-btn sim" id="btnSim">Sim</button>
+                <button class="popup-btn nao" id="btnNao">Não</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- POPUP PIX -->
+    <div id="pixPopupBg" class="pix-popup-bg">
+        <div id="pixPopup" class="pix-popup">
+            <div id="pixCarregando">
+                Gerando QR Code...
+                <div class="loader"></div>
+            </div>
+
+            <div id="pixConteudo" style="display:none;">
+                <img src="img/qrcode.png" width="220" height="220" style="margin:10px auto; display:block;">
+                <div class="pix-link-box">
+                    <input id="pixLink" value="https://pix-falso-aleatorio-xyz123.com/pagamento" readonly>
+                    <button class="btn-copiar" id="btnCopiar">Copiar</button>
+                </div>
+            </div>
+
+            <div id="pixConfirmado" style="display:none;">
+                Pagamento PIX confirmado com sucesso!
+            </div>
+
+            <button id="btnVoltarMenu" class="btn-voltar" onclick="window.location.href='home.html'">
+                Voltar ao Menu Principal
+            </button>
+        </div>
+    </div>
+
+    <header class="topbar">
+        <svg xmlns="http://www.w3.org/2000/svg" class="icon-back" fill="none"
+            viewBox="0 0 36 24" stroke="currentColor" stroke-width="3"
+            onclick="window.location.href='home.html'">
+            <line x1="30" y1="12" x2="10" y2="12" />
+            <polyline points="16,6 10,12 16,18" />
+        </svg>
+
+        <h1 class="brand">
+            <span class="beni">Beni</span><span class="fit">Fit</span>
+        </h1>
+
+        <svg xmlns="http://www.w3.org/2000/svg" class="icon-user" fill="currentColor"
+            viewBox="0 0 20 24" onclick="alert('Perfil')" role="button">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 
+            1.79-4 4 1.79 4 4 4zM4 20c0-2.67 
+            5.33-4 8-4s8 1.33 8 4v2H4v-2z" />
+        </svg>
+    </header>
+
+    <main class="main">
+
+        <div class="titulo">Informações do Pedido</div>
+
+        <div class="card">
+
+            <div class="linha">
+                <span id="nomePlano">Plano selecionado</span>
+                <span id="precoPlano">R$ 0,00</span>
+            </div>
+
+            <div class="linha"><span>Taxa de processamento</span> <span>R$ 5,00</span></div>
+
+            <p id="dataInicio">Data início: --/--/----</p>
+            <p id="dataFim">Data término: --/--/----</p>
+
+            <p style="margin-top: 12px;">
+                Deseja ser notificado 7 dias antes do vencimento?
+            </p>
+
+            <div class="opcoes">
+                <label><input type="checkbox" id="sim" /> Sim</label>
+                <label><input type="checkbox" id="nao" /> Não</label>
+            </div>
+
+            <div id="alertaEmail" class="alerta-email">
+                Você receberá um lembrete automático no seu e-mail cadastrado.
+                <br>
+                <span style="opacity:0.8;font-size:16px;">
+                    Este aviso não representa cobrança antecipada.
+                </span>
+            </div>
+
+        </div>
+
+        <button class="btn-planos" onclick="window.location.href='planos.html'">
+            Ver Planos
+        </button>
+
+        <div class="titulo" style="margin-top: 25px;">Formas de Pagamento</div>
+
+        <button class="btn-pagamento" id="btnCartao">
+            <img src="https://cdn-icons-png.flaticon.com/512/1006/1006771.png" width="42"> Débito/Crédito
+        </button>
+
+        <button class="btn-pagamento" id="btnPix">
+            <img src="https://cdn-icons-png.flaticon.com/512/825/825454.png" width="42"> PIX
+        </button>
+
+        <button class="btn-limpar" id="btnLimpar">Limpar tudo</button>
+
+    </main>
+
+    <script>
+        /* datas */
+        const hoje = new Date();
+        const inicioFmt = hoje.toLocaleDateString('pt-BR');
+        const fim = new Date(hoje);
+        fim.setMonth(fim.getMonth() + 1);
+        const fimFmt = fim.toLocaleDateString('pt-BR');
+
+        document.getElementById("dataInicio").textContent = "Data início: " + inicioFmt;
+        document.getElementById("dataFim").textContent = "Data término: " + fimFmt;
+
+        /* params */
+        const params = new URLSearchParams(window.location.search);
+        const plano = params.get("plano");
+        const preco = params.get("preco");
+
+        if (plano) {
+            document.getElementById("nomePlano").textContent = plano;
+            document.getElementById("precoPlano").textContent = "R$ " + preco;
+
+            const notif = document.getElementById("notifPlano");
+            notif.textContent = `${plano} selecionado!`;
+            notif.classList.add("notif-show");
+
+            setTimeout(() => notif.classList.remove("notif-show"), 3000);
+        }
+
+        /* notificações */
+        const sim = document.getElementById("sim");
+        const nao = document.getElementById("nao");
+        const alerta = document.getElementById("alertaEmail");
+
+        const noti = localStorage.getItem("notificacaoPlano");
+
+        if (noti === "sim") {
+            sim.checked = true;
+            alerta.style.display = "block";
+        } else if (noti === "nao") {
+            nao.checked = true;
+        }
+
+        sim.onclick = () => {
+            sim.checked = true;
+            nao.checked = false;
+            alerta.style.display = "block";
+            localStorage.setItem("notificacaoPlano", "sim");
+        };
+
+        nao.onclick = () => {
+            nao.checked = true;
+            sim.checked = false;
+            alerta.style.display = "none";
+            localStorage.setItem("notificacaoPlano", "nao");
+        };
+
+        /* LIMPAR */
+        const popup = document.getElementById("popupBg");
+
+        document.getElementById("btnLimpar").onclick = () => {
+            popup.style.display = "flex";
+        };
+
+        document.getElementById("btnNao").onclick = () => {
+            popup.style.display = "none";
+        };
+
+        document.getElementById("btnSim").onclick = () => {
+            localStorage.clear();
+            popup.style.display = "none";
+
+            sim.checked = false;
+            nao.checked = false;
+            alerta.style.display = "none";
+
+            document.getElementById("nomePlano").textContent = "Plano selecionado";
+            document.getElementById("precoPlano").textContent = "R$ 0,00";
+
+            history.replaceState(null, "", window.location.pathname);
+        };
+
+        /* PIX */
+        const btnPix = document.getElementById("btnPix");
+        const btnCartao = document.getElementById("btnCartao");
+        const pixPopupBg = document.getElementById("pixPopupBg");
+        const pixCarregando = document.getElementById("pixCarregando");
+        const pixConteudo = document.getElementById("pixConteudo");
+        const pixConfirmado = document.getElementById("pixConfirmado");
+        const btnCopiar = document.getElementById("btnCopiar");
+        const btnVoltarMenu = document.getElementById("btnVoltarMenu");
+
+        function exigirPlano() {
+            const planoAtual = document.getElementById("nomePlano").textContent;
+            if (!planoAtual || planoAtual === "Plano selecionado") {
+                const box = document.getElementById("notifPlano");
+                box.textContent = "Selecione um plano antes de escolher a forma de pagamento.";
+                box.classList.add("notif-show");
+                setTimeout(() => box.classList.remove("notif-show"), 2800);
+                return false;
+            }
+            return true;
+        }
+
+        /* PIX */
+        btnPix.onclick = () => {
+            if (!exigirPlano()) return;
+
+            pixPopupBg.style.display = "flex";
+            pixCarregando.style.display = "block";
+
+            setTimeout(() => {
+                pixCarregando.style.display = "none";
+                pixConteudo.style.display = "block";
+            }, 1800);
+        };
+
+        /* CARTÃO */
+        btnCartao.onclick = () => {
+            if (!exigirPlano()) return;
+
+            // Redireciona para a página de cartão mantendo plano e preço
+            const nomePlano = document.getElementById("nomePlano").textContent;
+            const precoPlano = document.getElementById("precoPlano").textContent.replace("R$ ", "");
+            window.location.href = `cartao.html?plano=${encodeURIComponent(nomePlano)}&preco=${encodeURIComponent(precoPlano)}`;
+        };
+
+        btnCopiar.onclick = () => {
+            const link = document.getElementById("pixLink");
+            link.select();
+            link.setSelectionRange(0, 99999);
+            document.execCommand("copy");
+
+            pixConteudo.style.display = "none";
+
+            setTimeout(() => {
+                pixConfirmado.style.display = "block";
+
+                setTimeout(() => {
+                    btnVoltarMenu.style.display = "inline-block";
+                }, 2000);
+
+            }, 5000);
+        };
+    </script>
+
+</body>
+</html>

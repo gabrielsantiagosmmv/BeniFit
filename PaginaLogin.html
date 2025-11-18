@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>beni fit</title>
+
+<style>
+/* cores e tamanhos base */
+:root {
+  --bg:#f3f4f6;
+  --black:#000;
+  --white:#fff;
+  --red:#e53935;
+  --sq:380px;
+}
+
+/* reset e fonte padrão */
+* {
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+  font-family:system-ui,-apple-system,Roboto,Arial;
+}
+
+/* fundo geral e alinhamento central */
+body {
+  background:var(--bg);
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+
+/* barra preta fixa no topo */
+.topbar {
+  position:fixed;
+  top:0; left:0; right:0;
+  background:var(--black);
+  color:var(--white);
+  padding:18px 22px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+/* icone menu lateral */
+.icon {
+  font-size:22px;
+  color:var(--white);
+  cursor:pointer;
+}
+
+/* nome da marca */
+.brand {
+  font-weight:700;
+  font-size:20px;
+}
+.brand .beni { color:var(--white); }
+.brand .fit { color:var(--red); }
+
+/* link login topo */
+.login-link {
+  color:var(--red);
+  font-weight:600;
+  text-decoration:none;
+}
+
+/* container principal abaixo do topo */
+.wrap {
+  margin-top:110px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:24px;
+}
+
+/* retangulo preto com texto de boas-vindas */
+.welcome {
+  background:var(--black);
+  color:var(--white);
+  padding:16px 24px;
+  border-radius:6px;
+  font-weight:600;
+  font-size:18px;
+  text-align:center;
+}
+.welcome .fit { color:var(--red); }
+
+/* quadrado branco com campos e botão */
+.card {
+  background:var(--white);
+  width:var(--sq);
+  height:var(--sq);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:22px;
+  border-radius:10px;
+  box-shadow:0 6px 16px rgba(0,0,0,.08);
+  padding:28px 24px 36px;
+}
+
+/* campo de entrada */
+.field {
+  width:80%;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+
+.field label {
+  font-size:14px;
+  font-weight:600;
+}
+
+.field input {
+  padding:10px;
+  border:1px solid #ccc;
+  border-radius:6px;
+  font-size:14px;
+}
+
+/* botão entrar */
+.btn {
+  margin-top:24px;
+  background:var(--black);
+  color:var(--white);
+  border:0;
+  border-radius:6px;
+  padding:10px 28px;
+  font-weight:700;
+  cursor:pointer;
+}
+
+/* mensagem de erro */
+.error-msg {
+  color:var(--red);
+  font-weight:600;
+  font-size:14px;
+  margin-top:-12px;
+}
+</style>
+</head>
+
+<body>
+  <!-- barra superior -->
+  <header class="topbar">
+    <div class="icon">≡</div>
+    <div class="brand">
+      <span class="beni">Beni</span><span class="fit">Fit</span>
+    </div>
+    <a class="login-link" href="#">Login</a>
+  </header>
+
+  <!-- conteudo central -->
+  <main class="wrap">
+    <!-- mensagem de boas-vindas -->
+    <div class="welcome">
+      Bem-vindo a <span class="beni">Beni</span><span class="fit">Fit</span>
+    </div>
+
+    <!-- formulario -->
+    <form class="card" id="loginForm">
+      <div class="field">
+        <label>E-mail</label>
+        <input id="email" type="email" placeholder="seu@exemplo.com" required>
+      </div>
+
+      <div class="field">
+        <label>Senha</label>
+        <input id="senha" type="password" placeholder="********" required>
+      </div>
+
+      <p id="erro" class="error-msg" style="display:none;"></p>
+
+      <button class="btn" type="submit">Entrar</button>
+    </form>
+  </main>
+
+<script>
+// VALIDAÇÕES DO LOGIN
+document.getElementById("loginForm").addEventListener("submit", function(e){
+  e.preventDefault(); // impede envio padrão
+
+  let email = document.getElementById("email").value.trim();
+  let senha = document.getElementById("senha").value.trim();
+  let erro = document.getElementById("erro");
+
+  // validações simples
+
+  if(email === "" || senha === ""){
+    erro.style.display = "block";
+    erro.textContent = "Preencha todos os campos.";
+    return;
+  }
+
+  // validação de email simples
+  let emailValido = /\S+@\S+\.\S+/.test(email);
+  if(!emailValido){
+    erro.style.display = "block";
+    erro.textContent = "Digite um e-mail válido.";
+    return;
+  }
+
+  // senha mínimo 8 caracteres
+  if(senha.length < 8){
+    erro.style.display = "block";
+    erro.textContent = "A senha deve ter no mínimo 8 caracteres.";
+    return;
+  }
+
+  // se tudo ok → redireciona
+  window.location.href = "home.html";
+});
+</script>
+
+</body>
+</html>
